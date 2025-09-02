@@ -8,58 +8,66 @@
 import Foundation
 import SwiftUI
 
-// MARK: - ViewModel (ObservableObject)
+// MARK: - ViewModel Protocol
+protocol ItemViewModelProtocol: ObservableObject {
+    var items: [Item] { get set }
+    var selectedCategory: Item.Category? { get set }
+    var searchText: String { get set }
+    var isLoading: Bool { get set }
+    
+    var filteredItems: [Item] { get }
+    var priorityStats: [Item.Priority: Int] { get }
+    
+    func loadItems()
+    func addItem(_ item: Item)
+    func deleteItem(_ item: Item)
+    func toggleCategory(_ category: Item.Category)
+    func clearFilters()
+    func getItemsCount(for category: Item.Category) -> Int
+}
+
+// MARK: - ViewModel Implementation
 @MainActor
-class ItemViewModel: ObservableObject {
+final class ItemViewModel: ItemViewModelProtocol {
     @Published var items: [Item] = []
     @Published var selectedCategory: Item.Category? = nil
     @Published var searchText: String = ""
     @Published var isLoading: Bool = false
     
-    // Computed property for filtered items
+    // MARK: - Computed Properties
     var filteredItems: [Item] {
-        var result = items
-        
-        // Filter by category
-        if let category = selectedCategory {
-            result = result.filter { $0.category == category }
-        }
-        
-        // Filter by search text
-        if !searchText.isEmpty {
-            result = result.filter { item in
-                item.title.lowercased().contains(searchText.lowercased()) ||
-                item.description.lowercased().contains(searchText.lowercased())
+        items
+            .filtered(by: selectedCategory)
+            .filtered(by: searchText)
+            .sorted { first, second in
+                if first.priority != second.priority {
+                    return first.priority.rawValue > second.priority.rawValue
+                }
+                return first.createdDate > second.createdDate
             }
-        }
-        
-        // Sort by priority and date
-        return result.sorted { first, second in
-            if first.priority != second.priority {
-                return first.priority.rawValue > second.priority.rawValue
-            }
-            return first.createdDate > second.createdDate
-        }
     }
     
-    // Get items count by priority
     var priorityStats: [Item.Priority: Int] {
-        Dictionary(grouping: items, by: { $0.priority })
-            .mapValues { $0.count }
+        items.priorityStats
     }
     
+    // MARK: - Initialization
     init() {
         loadItems()
     }
     
-    // MARK: - Methods
+    // MARK: - Public Methods
     func loadItems() {
         isLoading = true
         
         // Simulate network delay
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            self.items = Item.sampleItems
-            self.isLoading = false
+        Task {
+            try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second
+            
+            await MainActor.run {
+                self.items = Item.sampleItems
+                self.isLoading = false
+            }
         }
     }
     
@@ -76,13 +84,13 @@ class ItemViewModel: ObservableObject {
     }
     
     func toggleCategory(_ category: Item.Category) {
-        withAnimation(.easeInOut) {
+        withAnimation(.easeInOut(duration: AppConstants.UI.animationDuration)) {
             selectedCategory = selectedCategory == category ? nil : category
         }
     }
     
     func clearFilters() {
-        withAnimation(.easeInOut) {
+        withAnimation(.easeInOut(duration: AppConstants.UI.animationDuration)) {
             selectedCategory = nil
             searchText = ""
         }
@@ -91,4 +99,22 @@ class ItemViewModel: ObservableObject {
     func getItemsCount(for category: Item.Category) -> Int {
         items.filter { $0.category == category }.count
     }
+}
+
+// MARK: - Mock ViewModel for Previews
+final class MockItemViewModel: ItemViewModelProtocol {
+    @Published var items: [Item] = Item.sampleItems
+    @Published var selectedCategory: Item.Category? = nil
+    @Published var searchText: String = ""
+    @Published var isLoading: Bool = false
+    
+    var filteredItems: [Item] { items }
+    var priorityStats: [Item.Priority: Int] { items.priorityStats }
+    
+    func loadItems() {}
+    func addItem(_ item: Item) {}
+    func deleteItem(_ item: Item) {}
+    func toggleCategory(_ category: Item.Category) {}
+    func clearFilters() {}
+    func getItemsCount(for category: Item.Category) -> Int { 5 }
 }

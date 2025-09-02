@@ -63,24 +63,24 @@ struct ProfileView: View {
                         endPoint: .bottomTrailing
                     )
                 )
-                .frame(width: 100, height: 100)
+                .frame(width: AppConstants.UI.profileImageSize, height: AppConstants.UI.profileImageSize)
                 .overlay {
-                    Text("DT")
+                    Text(AppConstants.UserInfo.initials)
                         .font(.largeTitle)
                         .fontWeight(.bold)
                         .foregroundColor(.white)
                 }
             
             VStack(spacing: 4) {
-                Text("Dinod Tharinda")
+                Text(AppConstants.UserInfo.name)
                     .font(.title2)
                     .fontWeight(.bold)
                 
-                Text("iOS Developer")
+                Text(AppConstants.UserInfo.role)
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                 
-                Text("Learning SwiftUI Concepts")
+                Text(AppConstants.UserInfo.bio)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding(.horizontal, 12)
@@ -103,21 +103,21 @@ struct ProfileView: View {
                 GridItem(.flexible()),
                 GridItem(.flexible())
             ], spacing: 16) {
-                StatCard(
+                StatsCard(
                     title: "Total Items",
                     value: "\(viewModel.items.count)",
                     icon: "list.bullet",
                     color: .blue
                 )
                 
-                StatCard(
+                StatsCard(
                     title: "High Priority",
                     value: "\(viewModel.priorityStats[.high] ?? 0)",
                     icon: "exclamationmark.triangle",
                     color: .red
                 )
                 
-                StatCard(
+                StatsCard(
                     title: "Categories",
                     value: "\(Item.Category.allCases.count)",
                     icon: "folder",
@@ -176,66 +176,38 @@ struct ProfileView: View {
                 .font(.headline)
                 .fontWeight(.semibold)
             
-            VStack(spacing: 12) {
-                AboutRow(
-                    icon: "info.circle",
-                    title: "App Version",
-                    value: "1.0.0"
-                )
-                
-                AboutRow(
-                    icon: "hammer",
-                    title: "Build Number",
-                    value: "100"
-                )
-                
-                AboutRow(
-                    icon: "calendar",
-                    title: "Member Since",
-                    value: "September 2025"
-                )
-                
-                AboutRow(
-                    icon: "heart",
-                    title: "Made with",
-                    value: "SwiftUI & Love"
-                )
+            CardView {
+                VStack(spacing: 12) {
+                    InfoRow(
+                        icon: "info.circle",
+                        title: "App Version",
+                        value: AppConstants.AppInfo.version
+                    )
+                    
+                    InfoRow(
+                        icon: "hammer",
+                        title: "Build Number",
+                        value: AppConstants.AppInfo.buildNumber
+                    )
+                    
+                    InfoRow(
+                        icon: "calendar",
+                        title: "Member Since",
+                        value: AppConstants.UserInfo.memberSince
+                    )
+                    
+                    InfoRow(
+                        icon: "heart",
+                        title: "Made with",
+                        value: "SwiftUI & Love"
+                    )
+                }
             }
-            .padding()
-            .background(Color(.systemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 }
 
 // MARK: - Supporting Views
-
-struct StatCard: View {
-    let title: String
-    let value: String
-    let icon: String
-    let color: Color
-    
-    var body: some View {
-        VStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.title2)
-                .foregroundColor(color)
-            
-            Text(value)
-                .font(.title2)
-                .fontWeight(.bold)
-            
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding()
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-}
 
 struct PreferenceRow: View {
     let icon: String
@@ -248,7 +220,7 @@ struct PreferenceRow: View {
         HStack {
             Image(systemName: icon)
                 .foregroundColor(.accentColor)
-                .frame(width: 24)
+                .frame(width: AppConstants.UI.iconSize)
             
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
@@ -266,7 +238,7 @@ struct PreferenceRow: View {
                 Toggle("", isOn: $isToggled)
                     .labelsHidden()
             } else {
-                Image(systemName: "chevron.right")
+                Image(systemName: AppConstants.SystemImages.chevronRight)
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -275,36 +247,11 @@ struct PreferenceRow: View {
     }
 }
 
-struct AboutRow: View {
-    let icon: String
-    let title: String
-    let value: String
-    
-    var body: some View {
-        HStack {
-            Image(systemName: icon)
-                .foregroundColor(.accentColor)
-                .frame(width: 24)
-            
-            Text(title)
-                .font(.subheadline)
-                .fontWeight(.medium)
-            
-            Spacer()
-            
-            Text(value)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-        }
-        .padding(.vertical, 4)
-    }
-}
-
 struct EditProfileView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var name = "Dinod Tharinda"
-    @State private var role = "iOS Developer"
-    @State private var bio = "Learning SwiftUI Concepts"
+    @State private var name = AppConstants.UserInfo.name
+    @State private var role = AppConstants.UserInfo.role
+    @State private var bio = AppConstants.UserInfo.bio
     
     var body: some View {
         NavigationStack {

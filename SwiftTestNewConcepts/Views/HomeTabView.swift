@@ -9,7 +9,7 @@ import SwiftUI
 
 struct HomeTabView: View {
     @EnvironmentObject var viewModel: ItemViewModel
-    @State private var navigationPath = NavigationPath()
+    @Binding var navigationPath: NavigationPath
     @State private var showingAddItem = false
     @State private var showingProfile = false
     
@@ -35,19 +35,6 @@ struct HomeTabView: View {
         .refreshable {
             viewModel.loadItems()
         }
-        .navigationDestination(for: Item.self) { item in
-            ItemDetailView(item: item)
-                .environmentObject(viewModel)
-        }
-        .navigationDestination(for: String.self) { destination in
-            switch destination {
-            case "settings":
-                SettingsView()
-                    .environmentObject(viewModel)
-            default:
-                EmptyView()
-            }
-        }
         .sheet(isPresented: $showingAddItem) {
             AddItemView()
                 .environmentObject(viewModel)
@@ -61,29 +48,19 @@ struct HomeTabView: View {
     
     // MARK: - Custom Navigation Bar
     private var customNavigationBar: some View {
-        HStack {
-            // Profile Button
+        CustomNavigationBar(
+            title: AppConstants.AppInfo.name,
+            subtitle: AppConstants.Messages.goodMorning
+        ) {
             Button(action: { showingProfile = true }) {
-                Image(systemName: "person.circle")
+                Image(systemName: AppConstants.SystemImages.personCircle)
                     .font(.title2)
                     .foregroundColor(.accentColor)
             }
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Good Morning!")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                Text("SwiftUI Concepts")
-                    .font(.title2)
-                    .fontWeight(.bold)
-            }
-            
-            Spacer()
-            
-            // Actions
+        } trailing: {
             HStack(spacing: 16) {
                 Button(action: { showingAddItem = true }) {
-                    Image(systemName: "plus.circle.fill")
+                    Image(systemName: AppConstants.SystemImages.plusCircleFill)
                         .font(.title2)
                         .foregroundColor(.accentColor)
                 }
@@ -99,21 +76,12 @@ struct HomeTabView: View {
                         viewModel.loadItems()
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: AppConstants.SystemImages.ellipsisCircle)
                         .font(.title2)
                         .foregroundColor(.accentColor)
                 }
             }
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(Color(.systemBackground))
-        .overlay(
-            Rectangle()
-                .frame(height: 0.5)
-                .foregroundColor(Color(.systemGray4)),
-            alignment: .bottom
-        )
     }
     
     // MARK: - Header Section
@@ -182,29 +150,11 @@ struct HomeTabView: View {
     }
     
     private var loadingView: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-                .scaleEffect(1.5)
-            Text("Loading items...")
-                .foregroundColor(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        LoadingView()
     }
     
     private var emptyView: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "tray")
-                .font(.system(size: 50))
-                .foregroundColor(.secondary)
-            Text("No items found")
-                .font(.title2)
-                .fontWeight(.medium)
-            Text("Try adjusting your filters or add new items")
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
+        EmptyStateView()
     }
     
     private var itemsList: some View {
@@ -230,6 +180,8 @@ struct HomeTabView: View {
 }
 
 #Preview {
-    HomeTabView()
-        .environmentObject(ItemViewModel())
+    NavigationStack {
+        HomeTabView(navigationPath: .constant(NavigationPath()))
+            .environmentObject(MockItemViewModel())
+    }
 }

@@ -42,46 +42,34 @@ struct SettingsView: View {
     // MARK: - Sections
     private var appInfoSection: some View {
         Section("App Information") {
-            HStack {
-                Image(systemName: "info.circle")
-                    .foregroundColor(.accentColor)
-                Text("Version")
-                Spacer()
-                Text("1.0.0")
-                    .foregroundColor(.secondary)
-            }
+            InfoRow(
+                icon: "info.circle",
+                title: "Version",
+                value: AppConstants.AppInfo.version
+            )
             
-            HStack {
-                Image(systemName: "hammer")
-                    .foregroundColor(.accentColor)
-                Text("Build")
-                Spacer()
-                Text("100")
-                    .foregroundColor(.secondary)
-            }
+            InfoRow(
+                icon: "hammer",
+                title: "Build",
+                value: AppConstants.AppInfo.buildNumber
+            )
         }
     }
     
     private var statisticsSection: some View {
         Section("Statistics") {
-            HStack {
-                Image(systemName: "list.bullet")
-                    .foregroundColor(.accentColor)
-                Text("Total Items")
-                Spacer()
-                Text("\(viewModel.items.count)")
-                    .foregroundColor(.secondary)
-            }
+            InfoRow(
+                icon: "list.bullet",
+                title: "Total Items",
+                value: "\(viewModel.items.count)"
+            )
             
             ForEach(Item.Category.allCases, id: \.self) { category in
-                HStack {
-                    Image(systemName: category.icon)
-                        .foregroundColor(.accentColor)
-                    Text(category.rawValue)
-                    Spacer()
-                    Text("\(viewModel.getItemsCount(for: category))")
-                        .foregroundColor(.secondary)
-                }
+                InfoRow(
+                    icon: category.icon,
+                    title: category.rawValue,
+                    value: "\(viewModel.getItemsCount(for: category))"
+                )
             }
         }
     }

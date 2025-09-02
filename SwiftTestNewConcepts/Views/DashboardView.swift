@@ -10,6 +10,8 @@ import SwiftUI
 struct DashboardView: View {
     @StateObject private var viewModel = ItemViewModel()
     @State private var selectedTab: Tab = .home
+    @State private var homeNavigationPath = NavigationPath()
+    @State private var analyticsNavigationPath = NavigationPath()
     
     enum Tab: String, CaseIterable {
         case home = "Home"
@@ -33,9 +35,22 @@ struct DashboardView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             // Home Tab
-            NavigationStack {
-                HomeTabView()
+            NavigationStack(path: $homeNavigationPath) {
+                HomeTabView(navigationPath: $homeNavigationPath)
                     .environmentObject(viewModel)
+                    .navigationDestination(for: Item.self) { item in
+                        ItemDetailView(item: item)
+                            .environmentObject(viewModel)
+                    }
+                    .navigationDestination(for: String.self) { destination in
+                        switch destination {
+                        case "settings":
+                            SettingsView()
+                                .environmentObject(viewModel)
+                        default:
+                            EmptyView()
+                        }
+                    }
             }
             .tabItem {
                 Image(systemName: selectedTab == .home ? Tab.home.selectedIcon : Tab.home.icon)
@@ -44,7 +59,7 @@ struct DashboardView: View {
             .tag(Tab.home)
             
             // Analytics Tab
-            NavigationStack {
+            NavigationStack(path: $analyticsNavigationPath) {
                 AnalyticsTabView()
                     .environmentObject(viewModel)
             }

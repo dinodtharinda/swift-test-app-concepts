@@ -50,19 +50,12 @@ struct AnalyticsTabView: View {
     
     // MARK: - Custom Navigation Bar
     private var customNavigationBar: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Analytics")
-                    .font(.largeTitle)
-                    .fontWeight(.bold)
-                Text("Data insights & trends")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            
-            Spacer()
-            
-            // Timeframe Picker
+        CustomNavigationBar(
+            title: "Analytics",
+            subtitle: AppConstants.Messages.dataInsights
+        ) {
+            EmptyView()
+        } trailing: {
             Picker("Timeframe", selection: $selectedTimeframe) {
                 ForEach(Timeframe.allCases, id: \.self) { timeframe in
                     Text(timeframe.rawValue).tag(timeframe)
@@ -71,9 +64,6 @@ struct AnalyticsTabView: View {
             .pickerStyle(.segmented)
             .frame(width: 150)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 12)
-        .background(Color(.systemBackground))
     }
     
     // MARK: - Overview Section
@@ -82,28 +72,28 @@ struct AnalyticsTabView: View {
             GridItem(.flexible()),
             GridItem(.flexible())
         ], spacing: 16) {
-            OverviewCard(
+            StatsCard(
                 title: "Total Items",
                 value: "\(viewModel.items.count)",
                 icon: "list.bullet",
                 color: .blue
             )
             
-            OverviewCard(
+            StatsCard(
                 title: "Categories",
                 value: "\(Item.Category.allCases.count)",
                 icon: "folder",
                 color: .green
             )
             
-            OverviewCard(
+            StatsCard(
                 title: "High Priority",
                 value: "\(viewModel.priorityStats[.high] ?? 0)",
                 icon: "exclamationmark.triangle",
                 color: .red
             )
             
-            OverviewCard(
+            StatsCard(
                 title: "Completed",
                 value: "\(Int.random(in: 5...15))",
                 icon: "checkmark.circle",
@@ -125,7 +115,7 @@ struct AnalyticsTabView: View {
                 .frame(height: 200)
                 .padding()
                 .background(Color(.systemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: AppConstants.UI.cornerRadius))
                 .padding(.horizontal)
         }
     }
@@ -138,9 +128,9 @@ struct AnalyticsTabView: View {
                     // Bar
                     Rectangle()
                         .fill(priority.color)
-                        .frame(width: 60, height: CGFloat(viewModel.priorityStats[priority] ?? 0) * 20 + 10)
+                        .frame(width: AppConstants.UI.chartBarWidth, height: CGFloat(viewModel.priorityStats[priority] ?? 0) * 20 + 10)
                         .clipShape(RoundedRectangle(cornerRadius: 4))
-                        .animation(.easeInOut(duration: 0.5), value: viewModel.priorityStats[priority])
+                        .animation(.easeInOut(duration: AppConstants.UI.animationDuration), value: viewModel.priorityStats[priority])
                     
                     // Label
                     VStack(spacing: 2) {
@@ -188,18 +178,17 @@ struct AnalyticsTabView: View {
                 .font(.headline)
                 .padding(.horizontal)
             
-            VStack(spacing: 12) {
-                ForEach(Item.Priority.allCases, id: \.self) { priority in
-                    PriorityRow(
-                        priority: priority,
-                        count: viewModel.priorityStats[priority] ?? 0,
-                        total: viewModel.items.count
-                    )
+            CardView {
+                VStack(spacing: 12) {
+                    ForEach(Item.Priority.allCases, id: \.self) { priority in
+                        PriorityRow(
+                            priority: priority,
+                            count: viewModel.priorityStats[priority] ?? 0,
+                            total: viewModel.items.count
+                        )
+                    }
                 }
             }
-            .padding()
-            .background(Color(.systemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
         }
     }
@@ -211,50 +200,19 @@ struct AnalyticsTabView: View {
                 .font(.headline)
                 .padding(.horizontal)
             
-            VStack(spacing: 8) {
-                ForEach(viewModel.items.prefix(3)) { item in
-                    ActivityRow(item: item)
+            CardView {
+                VStack(spacing: 8) {
+                    ForEach(viewModel.items.prefix(3)) { item in
+                        ActivityRow(item: item)
+                    }
                 }
             }
-            .padding()
-            .background(Color(.systemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
             .padding(.horizontal)
         }
     }
 }
 
 // MARK: - Supporting Views
-
-struct OverviewCard: View {
-    let title: String
-    let value: String
-    let icon: String
-    let color: Color
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundColor(color)
-                Spacer()
-            }
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(value)
-                    .font(.title)
-                    .fontWeight(.bold)
-                Text(title)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-        }
-        .padding()
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-}
 
 struct CategoryCard: View {
     let category: Item.Category
@@ -266,27 +224,26 @@ struct CategoryCard: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Image(systemName: category.icon)
-                    .foregroundColor(.accentColor)
-                Text(category.rawValue)
-                    .font(.caption)
-                    .fontWeight(.medium)
-                Spacer()
+        CardView {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Image(systemName: category.icon)
+                        .foregroundColor(.accentColor)
+                    Text(category.rawValue)
+                        .font(.caption)
+                        .fontWeight(.medium)
+                    Spacer()
+                }
+                
+                Text("\(count)")
+                    .font(.title2)
+                    .fontWeight(.bold)
+                
+                Text(String(format: "%.1f%% of total", percentage))
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
             }
-            
-            Text("\(count)")
-                .font(.title2)
-                .fontWeight(.bold)
-            
-            Text(String(format: "%.1f%% of total", percentage))
-                .font(.caption2)
-                .foregroundColor(.secondary)
         }
-        .padding()
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
@@ -357,5 +314,5 @@ struct ActivityRow: View {
 
 #Preview {
     AnalyticsTabView()
-        .environmentObject(ItemViewModel())
+        .environmentObject(MockItemViewModel())
 }
