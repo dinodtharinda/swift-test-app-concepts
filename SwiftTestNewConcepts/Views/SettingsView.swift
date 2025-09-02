@@ -13,117 +13,130 @@ struct SettingsView: View {
     @State private var showingResetAlert = false
     
     var body: some View {
-        NavigationStack {
-            List {
-                Section("App Information") {
-                    HStack {
-                        Image(systemName: "info.circle")
-                            .foregroundColor(.accentColor)
-                        Text("Version")
-                        Spacer()
-                        Text("1.0.0")
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    HStack {
-                        Image(systemName: "hammer")
-                            .foregroundColor(.accentColor)
-                        Text("Build")
-                        Spacer()
-                        Text("100")
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                Section("Statistics") {
-                    HStack {
-                        Image(systemName: "list.bullet")
-                            .foregroundColor(.accentColor)
-                        Text("Total Items")
-                        Spacer()
-                        Text("\(viewModel.items.count)")
-                            .foregroundColor(.secondary)
-                    }
-                    
-                    ForEach(Item.Category.allCases, id: \.self) { category in
-                        HStack {
-                            Image(systemName: category.icon)
-                                .foregroundColor(.accentColor)
-                            Text(category.rawValue)
-                            Spacer()
-                            Text("\(viewModel.getItemsCount(for: category))")
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                }
-                
-                Section("Concepts Demonstrated") {
-                    ConceptRow(
-                        icon: "arrow.triangle.branch",
-                        title: "NavigationStack",
-                        description: "Modern navigation with type-safe routing"
-                    )
-                    
-                    ConceptRow(
-                        icon: "arrow.up.arrow.down",
-                        title: "Data Passing",
-                        description: "@EnvironmentObject, NavigationLink values, @Binding"
-                    )
-                    
-                    ConceptRow(
-                        icon: "doc.text",
-                        title: "MVVM Pattern",
-                        description: "Model-View-ViewModel architecture with @ObservableObject"
-                    )
-                    
-                    ConceptRow(
-                        icon: "magnifyingglass",
-                        title: "Search & Filter",
-                        description: "Searchable modifier with filtering logic"
-                    )
-                    
-                    ConceptRow(
-                        icon: "sparkles",
-                        title: "Animations",
-                        description: "withAnimation and smooth transitions"
-                    )
-                }
-                
-                Section("Actions") {
-                    Button(action: refreshData) {
-                        HStack {
-                            Image(systemName: "arrow.clockwise")
-                                .foregroundColor(.accentColor)
-                            Text("Refresh Data")
-                        }
-                    }
-                    
-                    Button(action: { showingResetAlert = true }) {
-                        HStack {
-                            Image(systemName: "trash")
-                                .foregroundColor(.red)
-                            Text("Reset All Data")
-                                .foregroundColor(.red)
-                        }
-                    }
+        List {
+            appInfoSection
+            statisticsSection
+            conceptsSection
+            actionsSection
+        }
+        .listStyle(.insetGrouped)
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Done") {
+                    dismiss()
                 }
             }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        dismiss()
-                    }
+        }
+        .alert("Reset Data", isPresented: $showingResetAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Reset", role: .destructive) {
+                resetAllData()
+            }
+        } message: {
+            Text("This will delete all items and reload sample data. This action cannot be undone.")
+        }
+    }
+    
+    // MARK: - Sections
+    private var appInfoSection: some View {
+        Section("App Information") {
+            HStack {
+                Image(systemName: "info.circle")
+                    .foregroundColor(.accentColor)
+                Text("Version")
+                Spacer()
+                Text("1.0.0")
+                    .foregroundColor(.secondary)
+            }
+            
+            HStack {
+                Image(systemName: "hammer")
+                    .foregroundColor(.accentColor)
+                Text("Build")
+                Spacer()
+                Text("100")
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+    
+    private var statisticsSection: some View {
+        Section("Statistics") {
+            HStack {
+                Image(systemName: "list.bullet")
+                    .foregroundColor(.accentColor)
+                Text("Total Items")
+                Spacer()
+                Text("\(viewModel.items.count)")
+                    .foregroundColor(.secondary)
+            }
+            
+            ForEach(Item.Category.allCases, id: \.self) { category in
+                HStack {
+                    Image(systemName: category.icon)
+                        .foregroundColor(.accentColor)
+                    Text(category.rawValue)
+                    Spacer()
+                    Text("\(viewModel.getItemsCount(for: category))")
+                        .foregroundColor(.secondary)
                 }
             }
-            .alert("Reset Data", isPresented: $showingResetAlert) {
-                Button("Cancel", role: .cancel) { }
-                Button("Reset", role: .destructive) {
-                    resetAllData()
+        }
+    }
+    
+    private var conceptsSection: some View {
+        Section("Concepts Demonstrated") {
+            SettingsRow(
+                icon: "arrow.triangle.branch",
+                title: "NavigationStack",
+                description: "Modern navigation with type-safe routing"
+            )
+            
+            SettingsRow(
+                icon: "arrow.up.arrow.down",
+                title: "Data Passing",
+                description: "@EnvironmentObject, NavigationLink values, @Binding"
+            )
+            
+            SettingsRow(
+                icon: "doc.text",
+                title: "MVVM Pattern",
+                description: "Model-View-ViewModel architecture with @ObservableObject"
+            )
+            
+            SettingsRow(
+                icon: "magnifyingglass",
+                title: "Search & Filter",
+                description: "Searchable modifier with filtering logic"
+            )
+            
+            SettingsRow(
+                icon: "sparkles",
+                title: "Animations",
+                description: "withAnimation and smooth transitions"
+            )
+        }
+    }
+    
+    private var actionsSection: some View {
+        Section("Actions") {
+            Button(action: refreshData) {
+                HStack {
+                    Image(systemName: "arrow.clockwise")
+                        .foregroundColor(.accentColor)
+                    Text("Refresh Data")
                 }
-            } message: {
-                Text("This will delete all items and reload sample data. This action cannot be undone.")
+            }
+            
+            Button(action: { showingResetAlert = true }) {
+                HStack {
+                    Image(systemName: "trash")
+                        .foregroundColor(.red)
+                    Text("Reset All Data")
+                        .foregroundColor(.red)
+                }
             }
         }
     }
@@ -139,7 +152,7 @@ struct SettingsView: View {
     }
 }
 
-struct ConceptRow: View {
+struct SettingsRow: View {
     let icon: String
     let title: String
     let description: String
@@ -148,20 +161,22 @@ struct ConceptRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon)
                 .foregroundColor(.accentColor)
-                .frame(width: 20)
+                .frame(width: 20, alignment: .leading)
             
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.headline)
+                    .font(.subheadline)
                     .fontWeight(.medium)
                 
                 Text(description)
                     .font(.caption)
                     .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(nil)
             }
+            
+            Spacer()
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 4)
     }
 }
 

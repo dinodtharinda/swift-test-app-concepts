@@ -53,7 +53,7 @@ struct ItemDetailView: View {
                 // Priority badge
                 HStack(spacing: 6) {
                     Circle()
-                        .fill(Color(item.priority.color))
+                        .fill(item.priority.color)
                         .frame(width: 8, height: 8)
                     Text(item.priority.rawValue)
                         .font(.caption)
@@ -63,9 +63,9 @@ struct ItemDetailView: View {
                 .padding(.vertical, 6)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(Color(item.priority.color).opacity(0.1))
+                        .fill(item.priority.color.opacity(0.1))
                 )
-                .foregroundColor(Color(item.priority.color))
+                .foregroundColor(item.priority.color)
                 
                 Spacer()
                 

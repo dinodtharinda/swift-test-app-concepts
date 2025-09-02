@@ -10,6 +10,7 @@ import SwiftUI
 struct HomeView: View {
     @StateObject private var viewModel = ItemViewModel()
     @State private var navigationPath = NavigationPath()
+    @State private var showingAddItem = false
     
     var body: some View {
         NavigationStack(path: $navigationPath) {
@@ -38,9 +39,6 @@ struct HomeView: View {
                 case "settings":
                     SettingsView()
                         .environmentObject(viewModel)
-                case "add-item":
-                    AddItemView()
-                        .environmentObject(viewModel)
                 default:
                     EmptyView()
                 }
@@ -49,7 +47,7 @@ struct HomeView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button("Add Item") {
-                            navigationPath.append("add-item")
+                            showingAddItem = true
                         }
                         Button("Settings") {
                             navigationPath.append("settings")
@@ -64,6 +62,10 @@ struct HomeView: View {
             }
         }
         .environmentObject(viewModel)
+        .sheet(isPresented: $showingAddItem) {
+            AddItemView()
+                .environmentObject(viewModel)
+        }
     }
     
     // MARK: - Header Section
@@ -88,7 +90,7 @@ struct HomeView: View {
                             .foregroundColor(.secondary)
                         Text("\(viewModel.priorityStats[priority] ?? 0)")
                             .font(.headline)
-                            .foregroundColor(Color(priority.color))
+                            .foregroundColor(priority.color)
                     }
                 }
             }

@@ -30,7 +30,7 @@ struct ItemRowView: View {
                 
                 // Priority indicator
                 Circle()
-                    .fill(Color(item.priority.color))
+                    .fill(item.priority.color)
                     .frame(width: 12, height: 12)
             }
             

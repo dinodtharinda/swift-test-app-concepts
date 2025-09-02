@@ -48,7 +48,7 @@ struct AddItemView: View {
                         ForEach(Item.Priority.allCases, id: \.self) { priority in
                             HStack {
                                 Circle()
-                                    .fill(Color(priority.color))
+                                    .fill(priority.color)
                                     .frame(width: 12, height: 12)
                                 Text(priority.rawValue)
                             }
